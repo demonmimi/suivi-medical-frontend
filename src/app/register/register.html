@@ -1,0 +1,146 @@
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white text-center py-4">
+          <i class="bi bi-person-plus-fill" style="font-size: 3rem;"></i>
+          <h2 class="mt-3 mb-0">Créer un Compte</h2>
+          <p class="mb-0 small">Système de Gestion Hospitalière</p>
+        </div>
+        <div class="card-body p-5">
+
+          <!-- Success Message -->
+          <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            {{ successMessage }}
+            <button type="button" class="btn-close" (click)="successMessage = ''" aria-label="Close"></button>
+          </div>
+
+          <!-- Error Message -->
+          <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            {{ errorMessage }}
+            <button type="button" class="btn-close" (click)="errorMessage = ''" aria-label="Close"></button>
+          </div>
+
+          <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+            <!-- Username -->
+            <div class="mb-3">
+              <label for="username" class="form-label">
+                <i class="bi bi-person"></i> Nom d'utilisateur *
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="username"
+                formControlName="username"
+                placeholder="Entrez votre nom d'utilisateur"
+                [class.is-invalid]="username?.invalid && username?.touched"
+              />
+              <div class="invalid-feedback" *ngIf="username?.invalid && username?.touched">
+                <span *ngIf="username?.errors?.['required']">Le nom d'utilisateur est requis</span>
+                <span *ngIf="username?.errors?.['minlength']">Minimum 3 caractères</span>
+              </div>
+            </div>
+
+            <!-- Role -->
+            <div class="mb-3">
+              <label for="role" class="form-label">
+                <i class="bi bi-shield-check"></i> Rôle *
+              </label>
+              <select
+                class="form-select"
+                id="role"
+                formControlName="role"
+                [class.is-invalid]="role?.invalid && role?.touched"
+              >
+                <option *ngFor="let r of availableRoles" [value]="r.value">
+                  {{ r.label }}
+                </option>
+              </select>
+              <div class="invalid-feedback" *ngIf="role?.invalid && role?.touched">
+                Veuillez sélectionner un rôle
+              </div>
+              <div class="form-text">
+                <small>
+                  <i class="bi bi-info-circle"></i>
+                  <strong>Admin:</strong> Accès complet |
+                  <strong>Resp. Projet:</strong> Gestion projets |
+                  <strong>Docteur/Infirmier:</strong> Gestion dossiers
+                </small>
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label for="password" class="form-label">
+                <i class="bi bi-key"></i> Mot de passe *
+              </label>
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                formControlName="password"
+                placeholder="Entrez votre mot de passe"
+                [class.is-invalid]="password?.invalid && password?.touched"
+              />
+              <div class="invalid-feedback" *ngIf="password?.invalid && password?.touched">
+                <span *ngIf="password?.errors?.['required']">Le mot de passe est requis</span>
+                <span *ngIf="password?.errors?.['minlength']">Minimum 6 caractères</span>
+              </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="mb-4">
+              <label for="confirmPassword" class="form-label">
+                <i class="bi bi-key-fill"></i> Confirmer le mot de passe *
+              </label>
+              <input
+                type="password"
+                class="form-control"
+                id="confirmPassword"
+                formControlName="confirmPassword"
+                placeholder="Confirmez votre mot de passe"
+                [class.is-invalid]="confirmPassword?.invalid && confirmPassword?.touched"
+              />
+              <div class="invalid-feedback" *ngIf="confirmPassword?.invalid && confirmPassword?.touched">
+                <span *ngIf="confirmPassword?.errors?.['required']">Veuillez confirmer le mot de passe</span>
+                <span *ngIf="confirmPassword?.errors?.['passwordMismatch']">Les mots de passe ne correspondent pas</span>
+              </div>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="d-grid gap-2">
+              <button
+                type="submit"
+                class="btn btn-primary btn-lg"
+                [disabled]="isLoading || successMessage"
+              >
+                <span *ngIf="!isLoading">
+                  <i class="bi bi-person-plus"></i> S'inscrire
+                </span>
+                <span *ngIf="isLoading">
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Inscription en cours...
+                </span>
+              </button>
+            </div>
+
+          </form>
+
+          <!-- Login Link -->
+          <div class="text-center mt-4">
+            <p class="text-muted mb-0">
+              Vous avez déjà un compte ?
+              <a routerLink="/login" class="text-primary fw-bold text-decoration-none">
+                Se connecter
+              </a>
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

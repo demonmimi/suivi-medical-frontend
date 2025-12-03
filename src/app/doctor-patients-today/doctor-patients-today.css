@@ -1,0 +1,44 @@
+.patient-card {
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.patient-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2) !important;
+}
+
+.card-header {
+  padding: 1rem;
+}
+
+.patient-info {
+  font-size: 0.95rem;
+}
+
+.patient-info i {
+  width: 20px;
+  margin-right: 5px;
+  color: #007bff;
+}
+
+.badge {
+  font-size: 0.85rem;
+  padding: 0.4em 0.6em;
+}
+
+.card-footer {
+  border-top: 1px solid #dee2e6;
+  padding: 1rem;
+}
+
+.alert {
+  border-left: 4px solid;
+}
+
+.alert-info {
+  border-left-color: #0dcaf0;
+}
+
+.alert-success {
+  border-left-color: #198754;
+}

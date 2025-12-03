@@ -1,0 +1,48 @@
+.home-container {
+  min-height: calc(100vh - 120px);
+  background: #F8F9FA;
+}
+
+.hero-section {
+  background: #FFFFFF;
+  padding: 60px 0;
+  border-bottom: 3px solid #007BFF;
+}
+
+.hero-section .hero-icon {
+  color: #007BFF;
+  font-size: 5rem;
+}
+
+.hero-section h1 {
+  color: #007BFF;
+  font-weight: bold;
+  margin-top: 1.5rem;
+}
+
+.hero-section .lead {
+  color: #6C757D;
+  font-size: 1.25rem;
+}
+
+.features-section {
+  background: #F8F9FA;
+  padding: 60px 0;
+}
+
+.features-section .card {
+  transition: transform 0.3s, box-shadow 0.3s;
+  border-radius: 15px;
+  border: 1px solid #DEE2E6;
+}
+
+.features-section .card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15) !important;
+}
+
+.info-section {
+  background: #FFFFFF;
+  padding: 60px 0;
+  border-top: 1px solid #DEE2E6;
+}

@@ -1,0 +1,145 @@
+<div class="container mt-4" *ngIf="authService.canViewDepartements(); else accessDenied">
+  <h2 class="text-primary mb-4"><i class="bi bi-building"></i> Gestion des Départements</h2>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <button
+        *ngIf="authService.canManageDepartements()"
+        class="btn btn-primary"
+        (click)="openModal(modalContent)"
+        title="Ajouter un Département">
+        <i class="bi bi-plus-circle"></i> Ajouter
+      </button>
+    </div>
+    <div class="col-md-6">
+      <input type="text" class="form-control" placeholder="Rechercher un département..."
+             [(ngModel)]="keyword" (input)="filterDepartements()">
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4" *ngFor="let departement of filteredDepartements">
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <h5 class="card-title">{{ departement.nom }}</h5>
+          <p class="card-text">{{ departement.description }}</p>
+          <button
+            *ngIf="authService.canManageDepartements()"
+            class="btn btn-warning btn-sm me-2"
+            (click)="openModal(modalContent, departement)"
+            title="Modifier">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button
+            *ngIf="authService.canManageDepartements()"
+            class="btn btn-danger btn-sm me-2"
+            (click)="openDeleteModal(deleteModal, departement.id!)"
+            title="Supprimer">
+            <i class="bi bi-trash"></i>
+          </button>
+          <button
+            *ngIf="authService.canViewProjets()"
+            class="btn btn-info btn-sm"
+            (click)="openListingProjetsModal(projetsModal, departement.id!)"
+            title="Voir les projets">
+            <i class="bi bi-folder"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #modalContent let-modal>
+    <div class="modal-header" [ngClass]="isEditing ? 'modal-header--yellow' : 'modal-header--green'">
+      <h4 class="modal-title">{{ isEditing ? 'Modifier' : 'Ajouter' }} un Département</h4>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="departementForm" (ngSubmit)="saveDepartement()">
+        <div class="mb-3">
+          <label for="nom" class="form-label">Nom</label>
+          <input type="text" class="form-control" id="nom" formControlName="nom" required>
+        </div>
+        <div class="mb-3">
+          <label for="description" class="form-label">Description</label>
+          <textarea class="form-control" id="description" formControlName="description" rows="3" required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary-gray" (click)="modal.dismiss()">Annuler</button>
+          <button type="submit" [ngClass]="isEditing ? 'btn btn-primary-yellow' : 'btn btn-primary-green'" [disabled]="!departementForm.valid">
+            {{ isEditing ? 'Modifier' : 'Ajouter' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </ng-template>
+
+  <!-- Delete Confirmation Modal -->
+  <ng-template #deleteModal let-modal>
+    <div class="modal-header modal-header--red">
+      <h4 class="modal-title">Confirmation de suppression</h4>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <p>Êtes-vous sûr de vouloir supprimer ce département ?</p>
+      <p class="text-danger"><strong>Cette action est irréversible.</strong></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary-gray" (click)="modal.dismiss()">Annuler</button>
+      <button type="button" class="btn btn-primary-red" (click)="confirmDelete()">Supprimer</button>
+    </div>
+  </ng-template>
+
+  <!-- Projects Listing Modal -->
+  <ng-template #projetsModal let-modal>
+    <div class="modal-header modal-header--blue">
+      <h4 class="modal-title">Projets du département</h4>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <table class="table table-striped" *ngIf="projets.length > 0; else noProjets">
+        <thead>
+          <tr>
+            <th>Titre</th>
+            <th>Description</th>
+            <th>Statut</th>
+            <th>Date début</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let projet of projets">
+            <td>{{ projet.titre }}</td>
+            <td>{{ projet.description }}</td>
+            <td>
+              <span class="badge" [ngClass]="{
+                'bg-success': projet.statut === 'Terminé',
+                'bg-warning text-dark': projet.statut === 'En cours',
+                'bg-secondary': projet.statut === 'En attente'
+              }">{{ projet.statut || 'Non défini' }}</span>
+            </td>
+            <td>{{ projet.dateDebut ? (projet.dateDebut | date:'dd/MM/yyyy') : 'N/A' }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <ng-template #noProjets>
+        <p class="text-muted text-center">Aucun projet pour ce département</p>
+      </ng-template>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary-gray" (click)="modal.dismiss()">Fermer</button>
+    </div>
+  </ng-template>
+</div>
+
+<ng-template #accessDenied>
+  <div class="container mt-5">
+    <div class="alert alert-danger text-center" role="alert">
+      <i class="bi bi-exclamation-triangle-fill" style="font-size: 3rem;"></i>
+      <h3 class="mt-3">Accès Refusé</h3>
+      <p>Vous n'avez pas les permissions nécessaires pour accéder à cette page.</p>
+      <a routerLink="/dashboard" class="btn btn-primary mt-3">
+        <i class="bi bi-house"></i> Retour au tableau de bord
+      </a>
+    </div>
+  </div>
+</ng-template>

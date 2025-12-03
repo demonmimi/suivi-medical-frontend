@@ -1,0 +1,23 @@
+.table-responsive {
+  margin-top: 20px;
+}
+
+.badge {
+  font-size: 0.85rem;
+  padding: 0.4em 0.6em;
+}
+
+.alert-info {
+  border-left: 4px solid #0dcaf0;
+}
+
+.modal-header.bg-primary {
+  background-color: #007bff !important;
+}
+
+.form-control-plaintext {
+  background-color: #f8f9fa;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  font-weight: 600;
+}

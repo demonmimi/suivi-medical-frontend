@@ -1,0 +1,140 @@
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-12">
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white text-center py-4">
+          <h2><i class="bi bi-hospital"></i> Tableau de Bord - Système Suivi Médical</h2>
+          <p class="mb-0">Bienvenue, <strong>{{ username }}</strong> ({{ getRoleLabel() }})</p>
+        </div>
+        <div class="card-body p-5">
+          <div class="row g-4">
+
+            <!-- Dashboard cards shown based on specific permissions -->
+            <div class="col-md-6 col-lg-3" *ngIf="authService.canViewDepartements()">
+              <a routerLink="/departements" class="text-decoration-none">
+                <div class="card text-center shadow-sm h-100 hover-card bg-primary text-white">
+                  <div class="card-body">
+                    <i class="bi bi-building" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Départements</h5>
+                    <p class="card-text small">
+                      {{ authService.canManageDepartements() ? 'Gérer les départements' : 'Consulter les départements' }}
+                    </p>
+                  </div>
+                </div>
+              </a>
+            </div>
+
+            <div class="col-md-6 col-lg-3" *ngIf="authService.canViewEmployes()">
+              <a routerLink="/employes" class="text-decoration-none">
+                <div class="card text-center shadow-sm h-100 hover-card bg-success text-white">
+                  <div class="card-body">
+                    <i class="bi bi-people" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Employés</h5>
+                    <p class="card-text small">
+                      {{ authService.canManageEmployes() ? 'Gérer les employés' : 'Consulter les employés' }}
+                    </p>
+                  </div>
+                </div>
+              </a>
+            </div>
+
+            <div class="col-md-6 col-lg-3" *ngIf="authService.canViewProjets()">
+              <a routerLink="/projets" class="text-decoration-none">
+                <div class="card text-center shadow-sm h-100 hover-card bg-warning text-dark">
+                  <div class="card-body">
+                    <i class="bi bi-folder" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Projets Médicaux</h5>
+                    <p class="card-text small">
+                      {{ authService.canManageProjets() ? 'Gérer les projets' : 'Consulter les projets' }}
+                    </p>
+                  </div>
+                </div>
+              </a>
+            </div>
+
+            <div class="col-md-6 col-lg-3" *ngIf="authService.canViewPatients()">
+              <a routerLink="/patients" class="text-decoration-none">
+                <div class="card text-center shadow-sm h-100 hover-card bg-info text-white">
+                  <div class="card-body">
+                    <i class="bi bi-person-hearts" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Patients</h5>
+                    <p class="card-text small">
+                      {{ authService.canManagePatients() ? 'Gérer les patients' : 'Consulter les patients' }}
+                    </p>
+                  </div>
+                </div>
+              </a>
+            </div>
+
+            <div class="col-md-6 col-lg-3" *ngIf="authService.canViewDossiers()">
+              <a routerLink="/dossiers" class="text-decoration-none">
+                <div class="card text-center shadow-sm h-100 hover-card bg-danger text-white">
+                  <div class="card-body">
+                    <i class="bi bi-file-medical" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Dossiers Médicaux</h5>
+                    <p class="card-text small">
+                      {{ authService.canManageDossiers() ? 'Gérer les dossiers' : 'Consulter les dossiers' }}
+                    </p>
+                  </div>
+                </div>
+              </a>
+            </div>
+
+            <div class="col-md-6 col-lg-3" *ngIf="authService.canAssignPatientsToDoctor()">
+              <a routerLink="/nurse/assign-patients" class="text-decoration-none">
+                <div class="card text-center shadow-sm h-100 hover-card bg-secondary text-white">
+                  <div class="card-body">
+                    <i class="bi bi-person-plus" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Affecter Patients</h5>
+                    <p class="card-text small">Assigner patients aux médecins</p>
+                  </div>
+                </div>
+              </a>
+            </div>
+
+            <div class="col-md-6 col-lg-3" *ngIf="authService.canViewMyPatientsToday()">
+              <a routerLink="/doctor/my-patients-today" class="text-decoration-none">
+                <div class="card text-center shadow-sm h-100 hover-card text-white" style="background-color: #6c757d;">
+                  <div class="card-body">
+                    <i class="bi bi-calendar-check" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Mes Patients Aujourd'hui</h5>
+                    <p class="card-text small">Patients à examiner aujourd'hui</p>
+                  </div>
+                </div>
+              </a>
+            </div>
+
+            <div class="col-md-6 col-lg-3" *ngIf="authService.canViewAllPatientsToday()">
+              <a routerLink="/admin/patients-today" class="text-decoration-none">
+                <div class="card text-center shadow-sm h-100 hover-card text-white" style="background-color: #17a2b8;">
+                  <div class="card-body">
+                    <i class="bi bi-clipboard-data" style="font-size: 3rem;"></i>
+                    <h5 class="card-title mt-3">Examens du Jour</h5>
+                    <p class="card-text small">Vue globale des examens</p>
+                  </div>
+                </div>
+              </a>
+            </div>
+
+          </div>
+
+          <div class="mt-5 text-center">
+            <div class="alert alert-info" role="alert">
+              <i class="bi bi-info-circle"></i>
+              <strong>Rôle actuel : {{ getRoleLabel() }}</strong><br>
+              <span *ngIf="authService.isAdmin()">
+                Vous avez un accès complet à toutes les fonctionnalités du système.
+              </span>
+              <span *ngIf="authService.isResponsableProjet()">
+                Vous pouvez gérer les projets médicaux et consulter les autres ressources.
+              </span>
+              <span *ngIf="authService.isDocteur() || authService.isInfirmier()">
+                Vous pouvez gérer les dossiers patients et consulter les projets.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

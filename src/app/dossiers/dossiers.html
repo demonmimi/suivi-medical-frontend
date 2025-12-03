@@ -1,0 +1,170 @@
+<div class="container mt-4" *ngIf="authService.canViewDossiers(); else accessDenied">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="text-primary">
+        <i class="bi bi-file-medical"></i>
+        <span *ngIf="selectedPatient">Dossiers Médicaux - {{ selectedPatient.nom }} {{ selectedPatient.prenom }}</span>
+        <span *ngIf="!selectedPatient">Dossiers Médicaux</span>
+      </h2>
+    </div>
+    <button *ngIf="patientId" class="btn btn-secondary" (click)="goBackToPatients()">
+      <i class="bi bi-arrow-left"></i> Retour aux patients
+    </button>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <button
+        *ngIf="authService.canManageDossiers()"
+        class="btn btn-primary"
+        (click)="openModal(modalContent)"
+        title="Ajouter un Dossier">
+        <i class="bi bi-plus-circle"></i> Ajouter
+      </button>
+    </div>
+    <div class="col-md-6">
+      <input type="text" class="form-control" placeholder="Rechercher dans les dossiers..."
+             [(ngModel)]="keyword" (input)="filterDossiers()">
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped table-hover">
+      <thead class="table-primary">
+        <tr>
+          <th>Date</th>
+          <th>Patient</th>
+          <th>Médecin</th>
+          <th>Type</th>
+          <th>Diagnostic</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let dossier of filteredDossiers">
+          <td>{{ dossier.dateConsultation | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ dossier.patient?.nom }} {{ dossier.patient?.prenom }}</td>
+          <td>{{ dossier.medecin ? (dossier.medecin.nom + ' ' + dossier.medecin.prenom) : 'N/A' }}</td>
+          <td>
+            <span class="badge bg-info">{{ dossier.typeConsultation || 'Non défini' }}</span>
+          </td>
+          <td>{{ dossier.diagnostic || 'N/A' }}</td>
+          <td>
+            <button
+              *ngIf="authService.canUpdateDossiers()"
+              class="btn btn-warning btn-sm me-2"
+              (click)="openModal(modalContent, dossier)"
+              title="Modifier">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button
+              *ngIf="authService.canManageDossiers() && authService.isAdmin()"
+              class="btn btn-danger btn-sm"
+              (click)="openDeleteModal(deleteModal, dossier.id!)"
+              title="Supprimer">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ng-template #modalContent let-modal>
+    <div class="modal-header" [ngClass]="isEditing ? 'modal-header--yellow' : 'modal-header--green'">
+      <h4 class="modal-title">{{ isEditing ? 'Modifier' : 'Ajouter' }} un Dossier Médical</h4>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="dossierForm" (ngSubmit)="saveDossier()">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="patient" class="form-label">Patient *</label>
+            <select class="form-control" id="patient" formControlName="patient" required [disabled]="patientId !== null">
+              <option [value]="null">Sélectionner un patient</option>
+              <option *ngFor="let p of patients" [value]="p.id">{{ p.nom }} {{ p.prenom }}</option>
+            </select>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="medecin" class="form-label">Médecin</label>
+            <select class="form-control" id="medecin" formControlName="medecin">
+              <option [value]="null">Sélectionner un médecin</option>
+              <option *ngFor="let e of employes" [value]="e.id">{{ e.nom }} {{ e.prenom }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="dateConsultation" class="form-label">Date de consultation *</label>
+            <input type="datetime-local" class="form-control" id="dateConsultation" formControlName="dateConsultation" required>
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="typeConsultation" class="form-label">Type de consultation</label>
+            <select class="form-control" id="typeConsultation" formControlName="typeConsultation">
+              <option value="">Sélectionner</option>
+              <option value="Consultation">Consultation</option>
+              <option value="Urgence">Urgence</option>
+              <option value="Suivi">Suivi</option>
+              <option value="Contrôle">Contrôle</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="symptomes" class="form-label">Symptômes</label>
+          <textarea class="form-control" id="symptomes" formControlName="symptomes" rows="2"></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="diagnostic" class="form-label">Diagnostic</label>
+          <textarea class="form-control" id="diagnostic" formControlName="diagnostic" rows="3"></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="traitement" class="form-label">Traitement</label>
+          <textarea class="form-control" id="traitement" formControlName="traitement" rows="3"></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="observations" class="form-label">Observations</label>
+          <textarea class="form-control" id="observations" formControlName="observations" rows="3"></textarea>
+        </div>
+        <div class="mb-3">
+          <label for="dateProchainRendezVous" class="form-label">Prochain rendez-vous</label>
+          <input type="date" class="form-control" id="dateProchainRendezVous" formControlName="dateProchainRendezVous">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary-gray" (click)="modal.dismiss()">Annuler</button>
+          <button type="submit" [ngClass]="isEditing ? 'btn btn-primary-yellow' : 'btn btn-primary-green'" [disabled]="!dossierForm.valid">
+            {{ isEditing ? 'Modifier' : 'Ajouter' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </ng-template>
+
+  <!-- Delete Confirmation Modal -->
+  <ng-template #deleteModal let-modal>
+    <div class="modal-header modal-header--red">
+      <h4 class="modal-title">Confirmation de suppression</h4>
+      <button type="button" class="btn-close btn-close-white" (click)="modal.dismiss()"></button>
+    </div>
+    <div class="modal-body">
+      <p>Êtes-vous sûr de vouloir supprimer ce dossier médical ?</p>
+      <p class="text-danger"><strong>Cette action est irréversible.</strong></p>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary-gray" (click)="modal.dismiss()">Annuler</button>
+      <button type="button" class="btn btn-primary-red" (click)="confirmDelete()">Supprimer</button>
+    </div>
+  </ng-template>
+</div>
+
+<ng-template #accessDenied>
+  <div class="container mt-5">
+    <div class="alert alert-danger text-center" role="alert">
+      <i class="bi bi-exclamation-triangle-fill" style="font-size: 3rem;"></i>
+      <h3 class="mt-3">Accès Refusé</h3>
+      <p>Vous n'avez pas les permissions nécessaires pour accéder à cette page.</p>
+      <a routerLink="/dashboard" class="btn btn-primary mt-3">
+        <i class="bi bi-house"></i> Retour au tableau de bord
+      </a>
+    </div>
+  </div>
+</ng-template>
